@@ -1,26 +1,274 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Death Star</title>
-    <link rel="stylesheet" href="./styles/style.css">
-    <script src="./scripts/game.js"></script>
-    <script src="./scripts/phaser.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Viacheslav Nikitenok</title>
+<style>
+:root{--bg:#f7f7f4;--fg:#1d1f23;--mut:#5d636e;--card:#fff;--line:#dcdcd4;--acc:#0b6b5c;--acc2:#e8f3f0;--hi:#fff3c4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e9ec;--mut:#9aa1ad;--card:#1c1f25;--line:#2d313a;--acc:#4cc2ac;--acc2:#18302b;--hi:#3d3514}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:8px;z-index:9}
+.top{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+.top-in{display:flex;align-items:center;gap:16px;min-height:52px}
+.logo{font-weight:700}
+#nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+#nav a{color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:14px}
+#nav a:hover{background:var(--acc2);color:var(--acc)}
+.lang button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:4px 10px;cursor:pointer}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{padding:36px 0 8px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 8px}
+h2{font-size:22px;margin:0 0 16px}
+.hero{padding-top:48px}.role{color:var(--acc);font-weight:600;margin:0 0 16px}
+.hello{display:inline-block;background:var(--acc2);color:var(--acc);padding:6px 12px;border-radius:999px;font-size:14px;margin:0 0 16px}
+.badge{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:6px 12px;font-weight:600;font-size:14px;margin:4px 8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.grid .card{margin:0}
+.lead{font-size:18px;max-width:680px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px;transition:opacity .2s,border-color .2s,background .2s}
+.card h3{margin:0 0 2px;font-size:17px}.meta{color:var(--mut);font-size:14px;margin:0 0 8px}
+.card ul{margin:8px 0;padding-left:20px}.card li{margin:3px 0}
+.cert .chips{margin:0 0 8px}
+.cert img{display:block;width:100%;height:auto;aspect-ratio:22/17;object-fit:contain;border-radius:8px;margin:0 0 10px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:4px 10px;border-radius:999px}
+.chip small{color:var(--mut);margin-left:4px}
+.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.group{margin:0 0 14px}.group h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 6px}
+.bar{height:6px;border-radius:3px;background:var(--acc2);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.term{background:#0f1115;color:#d6f5e9;border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line)}
+.term .out{max-height:260px;overflow:auto;white-space:pre-wrap;margin:0 0 8px}
+.term form{display:flex;gap:8px}.term span{color:#4cc2ac}
+.term input{flex:1;background:transparent;border:0;color:inherit;font:inherit;outline:0}
+.term .sugg{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.term .sugg button{font:inherit;font-size:12px;background:#1c2128;color:#9fe8d2;border:1px solid #2d333b;border-radius:6px;padding:2px 8px;cursor:pointer}
+a{color:var(--acc)}.foot{padding:28px 16px 48px;color:var(--mut);font-size:13px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* меню всегда отдельной строкой: рядом с именем все разделы не помещаются */
+.top-in{flex-wrap:wrap;gap:0 8px;padding-top:8px}.logo{flex:1}
+#nav{order:3;flex:0 0 100%;margin:0 -10px;padding:4px 0 6px}
+section{scroll-margin-top:60px}
+@media (max-width:800px){#nav{padding-right:32px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
 </head>
-
 <body>
-    <div class="container">
-        <header>dsfdsfdsf</header>
-
-        <div class="control">fdgg</div>
-        <div class="game-field" id="game-field">
-        </div>
-        <div class="score">dfgdf</div>
-
-
-        <footer>sdfsdfdsf</footer>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <span class="logo" id="logo"></span>
+    <nav id="nav" aria-label="sections"></nav>
+    <div class="lang" role="group" aria-label="language">
+      <button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
     </div>
-</body>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" id="hero"></section>
+  <section id="about"></section>
+  <section id="expertise"></section>
+  <section id="skills"></section>
+  <section id="career"></section>
+  <section id="projects"></section>
+  <section id="achievements"></section>
+  <section id="certificates"></section>
+  <section id="terminal"></section>
+  <section id="contact"></section>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script>
+window.__DATA = {"name":{"ru":"Вячеслав Никитенок","en":"Viacheslav Nikitenok"},"role":{"ru":"Senior Software Engineer · делаю продукт целиком","en":"Senior Software Engineer · end-to-end product builder"},"tagline":{"ru":"Начинал с фронтенда, сейчас довожу решение целиком: интерфейс, сервер, интеграции, инфраструктуру, качество и команду.","en":"Started on the front-end; today I deliver the whole solution: UI, server, integrations, infrastructure, quality and the team around it."},"badges":[{"ru":"Claude Certified Architect – Foundations · Anthropic","en":"Claude Certified Architect – Foundations · Anthropic"}],"about":{"ru":["Мне интересен продукт, а не отдельный слой: разбираюсь в задаче, предлагаю решение и довожу его до работающего результата. Сильнее всего — в веб-интерфейсах на Vue, React и TypeScript.","Умею менять живой продукт по частям, не останавливая релизы: Knockout → Vue, Vue 2 → Vue 3, Webpack и Parcel → Vite. Ускорял загрузку, устранял утечки памяти, внедрял тесты.","Работал лайн-менеджером и Scrum Master. Внедряю AI в разработку и процессы команды. Английский B2."],"en":["I care about the product rather than a single layer: I dig into the problem, propose a solution and take it to a working result. My strongest area is web interfaces with Vue, React and TypeScript.","I change live products step by step without stopping releases: Knockout to Vue, Vue 2 to Vue 3, Webpack and Parcel to Vite. I have sped up loading, fixed memory leaks and introduced testing.","I have worked as a line manager and a Scrum Master, and bring AI into development and team processes. English B2."]},"contact":{"github":"https://github.com/infiniti008"},"expertise":[{"title":{"ru":"Продукт и архитектура","en":"Product & architecture"},"text":{"ru":"Разбор требований, проектные решения, поэтапные миграции без остановки релизов.","en":"Requirements, design decisions, staged migrations without pausing releases."}},{"title":{"ru":"Интерфейсы","en":"User interfaces"},"text":{"ru":"Веб, мобильные и TV-приложения: Vue 3, React, React Native, TypeScript, встраивание в чужие платформы, производительность и память.","en":"Web, mobile and TV apps: Vue 3, React, React Native, TypeScript, embedding into host platforms, performance and memory."}},{"title":{"ru":"Сервер и интеграции","en":"Server & integrations"},"text":{"ru":"Сервисы на Node.js, Python и PHP, реальное время, базы данных, CMS, видео и e-commerce платформы, боты и автоматизация.","en":"Services in Node.js, Python and PHP, real-time features, databases, CMS, video and e-commerce platforms, bots and automation."}},{"title":{"ru":"Качество и поставка","en":"Quality & delivery"},"text":{"ru":"Тесты, код-ревью, style guide, CI, контейнеры и облачное хранение сборок.","en":"Testing, code review, style guides, CI, containers and cloud-hosted builds."}},{"title":{"ru":"AI в разработке","en":"AI engineering"},"text":{"ru":"Claude Code и Copilot, MCP, Agent Skills, документация для агентов, свои ассистенты для рутины.","en":"Claude Code and Copilot, MCP, Agent Skills, agent documentation, my own assistants for routine work."}},{"title":{"ru":"Команда","en":"Team"},"text":{"ru":"Лайн-менеджмент, наставничество, найм, онбординг, Agile и SAFe.","en":"Line management, mentoring, hiring, onboarding, Agile and SAFe."}}],"skills":[{"id":"js","name":"JavaScript","group":"lang","five":true},{"id":"ts","name":"TypeScript","group":"lang","five":true},{"id":"python","name":"Python","group":"lang"},{"id":"php","name":"PHP","group":"lang"},{"id":"swift","name":"Swift","group":"lang"},{"id":"kotlin","name":"Kotlin","group":"lang"},{"id":"html","name":"HTML","group":"lang","five":true},{"id":"css","name":"CSS / SCSS / LESS","group":"lang","five":true},{"id":"vue","name":"Vue 2 / 3","group":"front","five":true},{"id":"vuex","name":"Vuex","group":"front","five":true},{"id":"vuerouter","name":"Vue Router","group":"front"},{"id":"react","name":"React","group":"front","five":true},{"id":"rn","name":"React Native / Expo","group":"front"},{"id":"tv","name":"Smart TV (Android TV, Apple TV, webOS, Tizen)","group":"front"},{"id":"state","name":"MobX / React Query","group":"front"},{"id":"tailwind","name":"Tailwind CSS","group":"front"},{"id":"knockout","name":"KnockoutJS","group":"front","five":true},{"id":"jquery","name":"jQuery","group":"front","five":true},{"id":"handlebars","name":"Handlebars","group":"front"},{"id":"sw","name":"Service Worker API","group":"front","five":true},{"id":"node","name":"Node.js","group":"back","five":true},{"id":"express","name":"Express","group":"back","five":true},{"id":"fastify","name":"Fastify","group":"back"},{"id":"socketio","name":"Socket.IO / WebSocket","group":"back"},{"id":"symfony","name":"Symfony / Doctrine","group":"back"},{"id":"rest","name":"REST API / AJAX / OpenAPI","group":"back","five":true},{"id":"signalr","name":"SignalR","group":"back"},{"id":"mongo","name":"MongoDB","group":"back","five":true},{"id":"redis","name":"Redis","group":"back"},{"id":"sqlite","name":"SQLite","group":"back"},{"id":"firebase","name":"Firebase","group":"back","five":true},{"id":"salesforce","name":"Salesforce Commerce Cloud","group":"integr","five":true},{"id":"oracle","name":"Oracle Commerce / Endeca","group":"integr","five":true},{"id":"flags","name":"LaunchDarkly / feature toggles","group":"integr"},{"id":"analytics","name":"GTM / analytics","group":"integr"},{"id":"player","name":"Bitmovin / video streaming","group":"integr"},{"id":"keycloak","name":"Keycloak","group":"integr"},{"id":"billing","name":"Chargebee","group":"integr"},{"id":"sentry","name":"Sentry / OneSignal","group":"integr"},{"id":"telegram","name":"Telegram bots","group":"integr","five":true},{"id":"ha","name":"Home Assistant","group":"integr","five":true},{"id":"ffmpeg","name":"FFmpeg","group":"integr"},{"id":"vitest","name":"Vitest / Testing Library","group":"quality"},{"id":"jest","name":"Jest","group":"quality"},{"id":"playwright","name":"Playwright / Puppeteer","group":"quality"},{"id":"maestro","name":"Maestro","group":"quality"},{"id":"lint","name":"ESLint / Prettier","group":"quality","five":true},{"id":"review","name":"Code review","group":"quality","five":true},{"id":"git","name":"Git / GitHub","group":"devops","five":true},{"id":"bundlers","name":"Vite / Webpack / Parcel","group":"devops","five":true},{"id":"ci","name":"GitHub Actions / Jenkins","group":"devops","five":true},{"id":"mobileci","name":"Xcode / Gradle / TestFlight","group":"devops"},{"id":"docker","name":"Docker","group":"devops","five":true},{"id":"linux","name":"Linux","group":"devops","five":true},{"id":"aws","name":"AWS S3","group":"devops","five":true},{"id":"ai","name":"Claude Code / Copilot","group":"ai"},{"id":"mcp","name":"MCP","group":"ai"},{"id":"skills","name":"Agent Skills","group":"ai"},{"id":"migration","name":"Migrations & architecture","group":"arch","five":true},{"id":"perf","name":"Performance & memory","group":"arch","five":true},{"id":"micro","name":"Micro-frontend / embedding","group":"arch","five":true},{"id":"lm","name":"Line management","group":"lead"},{"id":"mentor","name":"Mentoring & hiring","group":"lead","five":true},{"id":"agile","name":"Agile / Scrum / SAFe","group":"lead","five":true},{"id":"jira","name":"Jira / Confluence","group":"lead","five":true},{"id":"figma","name":"Figma","group":"lead","five":true},{"id":"postman","name":"Postman","group":"devops","five":true}],"groups":{"lang":{"ru":"Языки","en":"Languages"},"front":{"ru":"Интерфейсы","en":"User interfaces"},"back":{"ru":"Сервер и данные","en":"Server & data"},"integr":{"ru":"Платформы и интеграции","en":"Platforms & integrations"},"quality":{"ru":"Качество","en":"Quality"},"devops":{"ru":"Сборка и инфраструктура","en":"Build & infrastructure"},"ai":{"ru":"AI","en":"AI"},"arch":{"ru":"Инженерные задачи","en":"Engineering"},"lead":{"ru":"Команда и процессы","en":"Team & process"}},"education":{"ru":"Белорусский национальный технический университет, машиностроительный факультет, «Интеллектуальные приборы, машины и производства», бакалавр, 2013","en":"Belarusian National Technical University, Faculty of Mechanical Engineering, BS in Intelligent Devices, Machinery and Production, 2013"},"career":[{"id":"junior","company":"Forte Group","title":{"ru":"Junior Frontend Developer","en":"Junior Frontend Developer"},"from":"2018-05","to":"2019-05","main":["js","jquery","node","express","rest","salesforce","oracle"]},{"id":"frontend","company":"Forte Group","title":{"ru":"Frontend Developer","en":"Frontend Developer"},"from":"2019-05","to":"2020-10","main":["js","knockout","jquery","node","rest","sw","salesforce","oracle"]},{"id":"middle","company":"Forte Group","title":{"ru":"Software Engineer и Scrum Master","en":"Software Engineer and Scrum Master"},"from":"2020-10","to":"2022-07","main":["vue","vuex","knockout","js","bundlers","flags","jest","agile"]},{"id":"senior","company":"Forte Group","title":{"ru":"Senior Software Development Engineer","en":"Senior Software Development Engineer"},"from":"2022-07","to":"2024-06","main":["vue","ts","signalr","micro","perf","aws","ci","docker"]},{"id":"lead","company":"Forte Group","title":{"ru":"Senior Software Development Engineer и Line Manager","en":"Senior Software Development Engineer and Line Manager"},"from":"2024-06","to":null,"main":["vue","ts","vitest","bundlers","migration","ai","review","lm"]}],"projects":[{"id":"atlas","name":"Project Atlas","text":{"ru":"Локальная панель, которая собирает все мои проекты в один каталог: паспорт, состояние Git, где что запущено. Python без внешних зависимостей, HTTP API и интерфейс на чистом JavaScript.","en":"A local dashboard that catalogs all my projects: a passport for each, Git state, what runs where. Dependency-free Python, an HTTP API and a vanilla JavaScript UI."},"tech":["python","js","git","docker"]},{"id":"ha","name":{"ru":"Умный дом и голосовые сводки","en":"Smart home and voice digests"},"text":{"ru":"Дом на Home Assistant. Голосовые сводки для Яндекс Станции собираются генераторами на Python через API ядра: расписание, новости, статус дома, пересказ языковой моделью.","en":"A home on Home Assistant. Voice digests for a Yandex Station are produced by Python generators via the core API: schedule, news, home status, summarized by a language model."},"tech":["python","ha","rest","linux"]},{"id":"currency","name":{"ru":"Мониторинг курсов валют","en":"Currency monitoring"},"text":{"ru":"Набор Node.js-сервисов: сбор курсов валют, веб-приложение, публикация в мессенджер и видеоролики. Работает на домашнем сервере.","en":"A set of Node.js services: exchange-rate collection, a web app, publishing to a messenger and video clips. Runs on a home server."},"tech":["node","js","docker","rest","express","mongo","firebase","vue","telegram","ffmpeg","playwright"]},{"id":"pocket","name":"Pocket Control","text":{"ru":"Управление «карманным сервером» на старом Android-телефоне с root: демон на Node.js, REST API с OpenAPI и веб-панель для VPN, точки доступа и клиентов.","en":"Control of a pocket server on an old rooted Android phone: a Node.js daemon, a REST API with OpenAPI and a web panel for VPN, hotspot and clients."},"tech":["node","js","rest","linux"]},{"id":"filelinks","name":"File Links","text":{"ru":"Сервер на Node.js без зависимостей: выбираешь файлы или папку и получаешь ссылки для локальной сети. Один показанный файл не повторяется, пока не пройден круг.","en":"A zero-dependency Node.js server: pick files or a folder and get LAN links. A shown file never repeats until the whole circle has been shown."},"tech":["node","js","rest"]},{"id":"gitea","name":{"ru":"Git на телефоне","en":"Git on a phone"},"text":{"ru":"Домашний Gitea на старом Redmi 4 с postmarketOS: туда переехали мои репозитории с GitHub.","en":"A home Gitea on an old Redmi 4 running postmarketOS: my repositories moved there from GitHub."},"tech":["git","docker","linux"]}],"achievements":{"ru":["Claude Certified Architect – Foundations (Anthropic)","Собрал домашнюю инфраструктуру: Home Assistant, Git-хостинг, свои сервисы"],"en":["Claude Certified Architect – Foundations (Anthropic)","Built home infrastructure: Home Assistant, Git hosting, my own services"]},"certificates":[{"name":"Claude Certified Architect – Foundations","img":"certs/architect.jpg","meta":{"ru":"Сертификация Anthropic · 10.2026 – 10.2027","en":"Anthropic certification · 10.2026 – 10.2027"},"verify":"https://www.credly.com/badges/90fd3bd3-dcfa-4f29-938d-9967ee209e0e","text":{"ru":"Сценарный экзамен под наблюдением: проектирование рабочих решений на Claude.","en":"A proctored, scenario-based exam on designing production solutions with Claude."},"skills":["Agentic architecture & orchestration","Tool design & MCP","Claude Code workflows","Prompt engineering & structured output","Context management & reliability"]},{"name":"Claude Code in Action","img":"certs/claude-code.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Claude Code на реальных задачах: управление контекстом, режим планирования, расширение через MCP и интеграция с GitHub.","en":"Claude Code on real tasks: context management, plan mode, extension through MCP and GitHub integration."},"skills":["Context management","Plan mode","MCP servers","GitHub integration"]},{"name":"Claude with the Anthropic API","img":"certs/claude-api.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Интеграция Claude в приложения через API: от запросов и оценки промптов до инструментов, RAG и агентных сценариев.","en":"Integrating Claude into applications through the API: from requests and prompt evaluation to tools, RAG and agent workflows."},"skills":["Anthropic API","Prompt engineering","Prompt evaluation","Tool use","RAG","Prompt caching","Agent workflows"]},{"name":"Introduction to Model Context Protocol","img":"certs/mcp.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Создание MCP-серверов и клиентов на Python SDK.","en":"Building MCP servers and clients with the Python SDK."},"skills":["MCP servers & clients","Tools","Resources","Prompts","MCP Inspector","Python SDK"]},{"name":"Model Context Protocol: Advanced Topics","img":"certs/mcp-advanced.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Продвинутые возможности MCP и их запуск в продакшене.","en":"Advanced MCP features and running them in production."},"skills":["Sampling","Notifications","Roots & file access","stdio","Streamable HTTP","Scaling"]},{"name":"Introduction to Agent Skills","img":"certs/agent-skills.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Создание Agent Skills в Claude Code, их настройка, распространение в команде и отладка.","en":"Creating Agent Skills in Claude Code, configuring them, sharing them with a team and troubleshooting."},"skills":["SKILL.md","Progressive disclosure","Tool restrictions","Subagents","Plugins","Troubleshooting"]},{"name":"AI Fluency: Framework & Foundations","img":"certs/ai-fluency.jpg","meta":{"ru":"Курс · Anthropic","en":"Course · Anthropic"},"text":{"ru":"Эффективная, этичная и безопасная работа с AI по модели четырёх компетенций.","en":"Effective, ethical and safe work with AI through a four-competency framework."},"skills":["Delegation","Description","Discernment","Diligence"]}]};
+window.__VIEWER = {"public":true};
+</script>
+<script>
+(function () {
+  var D = window.__DATA, V = window.__VIEWER || {};
+  var UI = {
+    ru: {
+      about: 'Обо мне', expertise: 'Экспертиза', skills: 'Навыки', career: 'Опыт', projects: 'Проекты', achievements: 'Достижения', certificates: 'Сертификаты', verify: 'Проверить на Credly', terminal: 'Спросить', contact: 'Контакты',
+      hello: function (n) { return n ? 'Здравствуйте, ' + n + '!' : 'Здравствуйте!'; },
+      skillsHint: '5+ — больше пяти лет опыта.',
+      now: 'настоящее время', edu: 'Образование', lang: 'Английский B2',
+      termHint: 'Мини-терминал. Введите help или нажмите команду ниже.',
+      noContact: 'Контакты передаст рекрутеру тот, кто прислал ссылку.',
+      foot: 'Личная ссылка. Пожалуйста, не пересылайте её дальше.',
+      footPublic: 'Это краткий профиль. Подробный опыт и результаты открываются по персональной ссылке.',
+      cmds: { help: 'команды', skills: 'навыки 5+', exp: 'опыт', projects: 'проекты', lang: 'сменить язык', contact: 'контакты', clear: 'очистить' },
+      unknown: 'Нет такой команды. help покажет список.'
+    },
+    en: {
+      about: 'About', expertise: 'Expertise', skills: 'Skills', career: 'Experience', projects: 'Projects', achievements: 'Highlights', certificates: 'Certificates', verify: 'Verify on Credly', terminal: 'Ask', contact: 'Contact',
+      hello: function (n) { return n ? 'Hello, ' + n + '!' : 'Hello!'; },
+      skillsHint: '5+ means more than five years of experience.',
+      now: 'present', edu: 'Education', lang: 'English B2',
+      termHint: 'A tiny terminal. Type help or tap a command below.',
+      noContact: 'Whoever sent you this link will pass on my contact details.',
+      foot: 'Personal link. Please do not forward it.',
+      footPublic: 'This is a short profile. Detailed experience and results open via a personal link.',
+      cmds: { help: 'commands', skills: '5+ years skills', exp: 'experience', projects: 'projects', lang: 'switch language', contact: 'contact', clear: 'clear' },
+      unknown: 'Unknown command. Type help.'
+    }
+  };
+  var lang = V.lang === 'en' || V.lang === 'ru' ? V.lang : ((navigator.language || 'en').slice(0, 2) === 'ru' ? 'ru' : 'en');
+  try { var saved = localStorage.getItem('visitka-lang'); if (saved === 'ru' || saved === 'en') lang = saved; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var t = function () { return UI[lang]; };
+  var L = function (o) { return o[lang]; };
 
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function skillName(id) { return D.skills.filter(function (s) { return s.id === id; })[0].name; }
+  function period(r) {
+    var f = function (s) { var p = s.split('-'); return p[1] + '.' + p[0]; };
+    return f(r.from) + ' – ' + (r.to ? f(r.to) : t().now);
+  }
+  // workProjects есть только в данных персональных страниц
+  function allProjects() { return (D.workProjects || []).concat(D.projects); }
+  function projectName(p) { return typeof p.name === 'string' ? p.name : L(p.name); }
+  function tags(list) {
+    var box = el('div', { class: 'chips' });
+    list.forEach(function (id) { box.appendChild(el('span', { class: 'tag', text: skillName(id) })); });
+    return box;
+  }
+  function section(id, title) { var s = clear($(id)); s.appendChild(el('h2', { text: title })); return s; }
+
+  function render() {
+    document.documentElement.lang = lang;
+    document.title = L(D.name);
+    $('logo').textContent = L(D.name);
+    var nav = clear($('nav'));
+    ['about', 'expertise', 'skills', 'career', 'projects', 'achievements', 'certificates', 'terminal', 'contact'].filter(function (k) { return !(V.public && k === 'terminal'); }).forEach(function (k) {
+      nav.appendChild(el('a', { href: '#' + k, text: t()[k] }));
+    });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'); });
+
+    var hero = clear($('hero'));
+    if (!V.public) hero.appendChild(el('p', { class: 'hello', text: t().hello(V.name) }));
+    hero.appendChild(el('h1', { text: L(D.name) }));
+    hero.appendChild(el('p', { class: 'role', text: L(D.role) }));
+    hero.appendChild(el('p', { class: 'lead', text: L(D.tagline) }));
+
+    (D.badges || []).forEach(function (b) { hero.appendChild(el('p', { class: 'badge', text: L(b) })); });
+
+    var about = section('about', t().about);
+    L(D.about).forEach(function (p) { about.appendChild(el('p', { text: p })); });
+
+    var ex = section('expertise', t().expertise);
+    var grid = el('div', { class: 'grid' });
+    D.expertise.forEach(function (x) { grid.appendChild(el('article', { class: 'card' }, [el('h3', { text: L(x.title) }), el('p', { text: L(x.text) })])); });
+    ex.appendChild(grid);
+
+    var sk = section('skills', t().skills);
+    sk.appendChild(el('p', { class: 'meta', text: t().skillsHint }));
+    Object.keys(D.groups).forEach(function (g) {
+      var items = D.skills.filter(function (s) { return s.group === g; });
+      var box = el('div', { class: 'group' }, [el('h3', { text: L(D.groups[g]) })]);
+      var chips = el('div', { class: 'chips' });
+      items.forEach(function (s) {
+        var chip = el('span', { class: 'chip', text: s.name });
+        if (s.five) chip.appendChild(el('small', { text: '5+' }));
+        chips.appendChild(chip);
+      });
+      box.appendChild(chips); sk.appendChild(box);
+    });
+
+    var ca = section('career', t().career);
+    if (V.public) ca.appendChild(el('p', { class: 'meta', text: t().footPublic }));
+    D.career.slice().reverse().forEach(function (r) {
+      var c = el('article', { class: 'card' });
+      c.appendChild(el('h3', { text: L(r.title) + ' · ' + r.company }));
+      c.appendChild(el('p', { class: 'meta', text: period(r) + (r.project ? ' · ' + L(r.project) : '') }));
+      if (r.bullets) { var ul = el('ul'); L(r.bullets).forEach(function (b) { ul.appendChild(el('li', { text: b })); }); c.appendChild(ul); }
+      c.appendChild(tags(r.main)); ca.appendChild(c);
+    });
+
+    var pr = section('projects', t().projects);
+    allProjects().forEach(function (p) {
+      var c = el('article', { class: 'card' });
+      c.appendChild(el('h3', { text: projectName(p) }));
+      c.appendChild(el('p', { text: L(p.text) }));
+      c.appendChild(tags(p.tech)); pr.appendChild(c);
+    });
+
+    var ac = section('achievements', t().achievements);
+    var ul = el('ul'); L(D.achievements).forEach(function (a) { ul.appendChild(el('li', { text: a })); });
+    ac.appendChild(ul);
+    ac.appendChild(el('p', { class: 'meta', text: t().edu + ': ' + L(D.education) + ' · ' + t().lang }));
+
+    var ce = section('certificates', t().certificates);
+    var shelf = el('div', { class: 'grid' });
+    var base = V.public ? '' : '../'; // персональная страница лежит на уровень глубже
+    D.certificates.forEach(function (x) {
+      var img = el('img', { src: base + x.img, alt: x.name, loading: 'lazy' });
+      var card = el('article', { class: 'card cert' }, [
+        el('a', { href: base + x.img, target: '_blank', rel: 'noopener' }, [img]),
+        el('h3', { text: x.name }), el('p', { class: 'meta', text: L(x.meta) }), el('p', { text: L(x.text) }),
+        el('div', { class: 'chips' }, x.skills.map(function (s) { return el('span', { class: 'tag', text: s }); }))]);
+      if (x.verify) card.appendChild(el('a', { href: x.verify, target: '_blank', rel: 'noopener', text: t().verify }));
+      shelf.appendChild(card);
+    });
+    ce.appendChild(shelf);
+
+    if (V.public) $('terminal').hidden = true; else renderTerm();
+
+    var co = section('contact', t().contact);
+    var any = false;
+    [['GitHub', D.contact.github], ['LinkedIn', D.contact.linkedin], ['Email', D.contact.email && 'mailto:' + D.contact.email]].forEach(function (x) {
+      if (!x[1]) return; any = true;
+      co.appendChild(el('p', {}, [el('a', { href: x[1], rel: 'noopener', text: x[0] === 'Email' ? D.contact.email : x[0] })]));
+    });
+    if (!any) co.appendChild(el('p', { text: t().noContact }));
+    $('foot').textContent = V.public ? t().footPublic : t().foot;
+  }
+
+  var termOut = null;
+  function renderTerm() {
+    var s = section('terminal', t().terminal);
+    var box = el('div', { class: 'term' });
+    termOut = el('div', { class: 'out', 'aria-live': 'polite' });
+    termOut.textContent = t().termHint + '\n';
+    var input = el('input', { type: 'text', 'aria-label': 'command', autocomplete: 'off', spellcheck: 'false' });
+    var form = el('form', { onsubmit: function (e) { e.preventDefault(); run(input.value); input.value = ''; } }, [el('span', { text: '>' }), input]);
+    var sugg = el('div', { class: 'sugg' });
+    ['help', 'skills', 'exp', 'projects'].forEach(function (c) { sugg.appendChild(el('button', { type: 'button', text: c, onclick: function () { run(c); } })); });
+    box.appendChild(termOut); box.appendChild(form); box.appendChild(sugg); s.appendChild(box);
+  }
+  function say(s) { termOut.textContent += s + '\n'; termOut.scrollTop = termOut.scrollHeight; }
+  function run(raw) {
+    var c = raw.trim().toLowerCase(); if (!c) return;
+    say('> ' + c);
+    if (c === 'help') Object.keys(t().cmds).forEach(function (k) { say('  ' + k + ' — ' + t().cmds[k]); });
+    else if (c === 'clear') termOut.textContent = '';
+    else if (c === 'skills') D.skills.forEach(function (s) { if (s.five) say('  ' + s.name + ': 5+'); });
+    else if (c === 'exp') D.career.slice().reverse().forEach(function (r) { say('  ' + period(r) + '  ' + L(r.title) + ', ' + r.company + ' (' + L(r.project) + ')'); });
+    else if (c === 'projects') allProjects().forEach(function (p) { say('  ' + projectName(p)); });
+    else if (c === 'lang') { lang = lang === 'ru' ? 'en' : 'ru'; save(); render(); }
+    else if (c === 'contact') { var x = D.contact; say('  ' + [x.github, x.linkedin, x.email].filter(Boolean).join('\n  ') || t().noContact); }
+    else say(t().unknown);
+  }
+  function save() { try { localStorage.setItem('visitka-lang', lang); } catch (e) {} }
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.lang; save(); render(); });
+  });
+  render();
+})();
+
+</script>
+</body>
 </html>
